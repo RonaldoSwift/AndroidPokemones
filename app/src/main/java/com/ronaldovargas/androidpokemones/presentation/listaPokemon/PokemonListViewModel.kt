@@ -2,16 +2,19 @@ package com.ronaldovargas.androidpokemones.presentation.listaPokemon
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ronaldovargas.androidpokemones.data.RetrofitInstance
 import com.ronaldovargas.androidpokemones.domain.PokemonRepository
 import com.ronaldovargas.androidpokemones.presentation.ui.PokemonUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class PokemonListViewModel : ViewModel() {
-
-    private val pokemonRepository = PokemonRepository(RetrofitInstance.api)
+@HiltViewModel
+class PokemonListViewModel
+@Inject constructor(
+    private val pokemonRepository: PokemonRepository
+) : ViewModel() {
 
     private val _uiState =
         MutableStateFlow<PokemonUiState>(PokemonUiState.Loading)

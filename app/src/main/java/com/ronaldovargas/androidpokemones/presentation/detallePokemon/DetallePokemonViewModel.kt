@@ -6,12 +6,15 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ronaldovargas.androidpokemones.data.PokemonApi
-import com.ronaldovargas.androidpokemones.data.RetrofitInstance
 import com.ronaldovargas.androidpokemones.domain.DetallePokemon
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class DetallePokemonViewModel(
-    private val api: PokemonApi = RetrofitInstance.api
+@HiltViewModel
+class DetallePokemonViewModel
+@Inject constructor(
+    private val api: PokemonApi
 ) : ViewModel() {
 
     var uiState by mutableStateOf<DetallePokemon?>(null)
