@@ -8,20 +8,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.ronaldovargas.androidpokemones.domain.Result
 import com.ronaldovargas.androidpokemones.presentation.listaPokemon.PokemonListViewModel
-import com.ronaldovargas.androidpokemones.presentation.listaPokemon.PokemonUiState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.ronaldovargas.androidpokemones.presentation.ui.PokemonUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PokemonListScreen(
+    navController: NavController,
     viewModel: PokemonListViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -69,7 +68,10 @@ fun PokemonListScreen(
                             it.name.contains(searchText, ignoreCase = true)
                         }
 
-                        PokemonList(filteredPokemons)
+                        PokemonList(
+                            pokemons = filteredPokemons,
+                            navController = navController
+                        )
                     }
 
                     is PokemonUiState.Error -> {
@@ -85,19 +87,30 @@ fun PokemonListScreen(
 }
 
 @Composable
-fun PokemonList(pokemons: List<Result>) {
+fun PokemonList(
+    pokemons: List<Result>,
+    navController: NavController
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(8.dp)
     ) {
         items(pokemons) { pokemon ->
-            PokemonItem(pokemon)
+            PokemonItem(
+                pokemon = pokemon,
+                onClick = {
+                    navController.navigate("pokemon_detail/${pokemon.name}")
+                }
+            )
         }
     }
 }
 
 @Composable
-fun PokemonItem(pokemon: Result) {
+fun PokemonItem(
+    pokemon: Result,
+    onClick: () -> Unit
+) {
     val id = pokemon.url.trimEnd('/').split("/").last()
     val imageUrl =
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/$id.png"
@@ -106,7 +119,7 @@ fun PokemonItem(pokemon: Result) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
-            .clickable { },
+            .clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Row(
@@ -114,13 +127,9 @@ fun PokemonItem(pokemon: Result) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(imageUrl)
-                    .crossfade(true)
-                    .build(),
+                model = imageUrl,
                 contentDescription = pokemon.name,
-                modifier = Modifier.size(72.dp),
-                contentScale = ContentScale.Crop
+                modifier = Modifier.size(72.dp)
             )
 
             Spacer(modifier = Modifier.width(12.dp))
